@@ -78,8 +78,8 @@ def mapping_table(source_cols, target_cols):
     cols = common_columns(source_cols, target_cols)
     renamed = [(s, t) for s, t in cols.items() if s != t]
     lines = [r"\begin{table}[p]", r"\centering", r"\scriptsize",
-             r"\caption{Common schema of the transfer: columns of CIC-IDS2017 whose name changes, with the name "
-             rf"of CIC-DDoS2019 they take. {len(cols)} columns are common.}}",
+             r"\caption{Common schema of the transfer: the columns of CIC-IDS2017 that change name, each with the "
+             rf"name it takes from CIC-DDoS2019. The schema has {len(cols)} common columns.}}",
              r"\label{tab:app-transfer-schema}", r"\setlength{\tabcolsep}{4pt}",
              r"\begin{tabular}{@{}ll@{}}", r"\toprule", r"CIC-IDS2017 & CIC-DDoS2019 \\", r"\midrule"]
     lines += [f"{tt(s)} & {tt(t)} \\\\" for s, t in renamed]
@@ -106,10 +106,10 @@ def main():
         inputs[ds] = [r[0] for r in rows]
         print(f"{ds}: {len(rows)} input columns, {sum('cat.' in r[1] for r in rows)} categorical, "
               f"{sum('const.' in r[1] for r in rows)} constant")
-        parts.append(table(rows, f"{NAMES[ds]}: input columns in the order of the data. cat., $k$: categorical "
-                                 f"with $k$ values in {READ[ds]}; const.: one value in all of it; "
-                                 f"axiom identifiers: axioms of the main knowledge base that read the column "
-                                 f"(\\cref{{app:axioms}}).", f"tab:app-features-{ds}"))
+        parts.append(table(rows, f"{NAMES[ds]}, input columns in the order of the data. ``cat., $k$'' marks a "
+                                 f"categorical column with $k$ values in {READ[ds]}, ``const.'' a column with a single "
+                                 f"value there, and an axiom identifier an axiom of the main knowledge base that reads "
+                                 f"the column (\\cref{{app:axioms}}).", f"tab:app-features-{ds}"))
     if {"cicids2017", "cicddos2019"} <= set(inputs):
         tex, cols, only_s, only_t, text = mapping_table(inputs["cicids2017"], inputs["cicddos2019"])
         print(f"transfer: {len(cols)} common, {len(only_s)} only in CIC-IDS2017, {len(only_t)} only in CIC-DDoS2019")

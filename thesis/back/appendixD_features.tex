@@ -2,57 +2,58 @@
 \label{app:features}
 \chaptermark{Feature dictionary} %running head
 
-This appendix lists the columns that every model receives, dataset by dataset, and the common
-schema of the transfer of E9. A model input is every column of the data except the fine label,
-the class and the columns named below for each dataset. The axioms read some of these columns
-raw, before any coding. The numeric inputs are standardised and the categorical ones one-hot coded,
-both fitted on the training part of the seed (\cref{sec:impl-data}). A category met only outside
-the training part is coded as all zeros. The tables are written by
-\texttt{analysis/feature\_dictionary.py} from the data and the knowledge bases of
+This appendix lists, dataset by dataset, the columns that every model receives, and the common
+schema used by the transfer of E9. A model receives every column of the data except the fine label,
+the class and the columns excluded below for each dataset. The axioms read some of these columns
+raw, before any coding. Numeric inputs are standardised and categorical inputs are one-hot coded,
+both fitted on the training part of each seed (\cref{sec:impl-data}); a category that occurs only
+outside the training part is coded as all zeros. The tables are written by
+\texttt{analysis/feature\_dictionary.py} from the data and from the knowledge bases of
 \cref{app:axioms}.
 
 \section{NSL-KDD}
 
-KDDTrain+ and KDDTest+ \citep{tavallaee2009kddcup99} have 41 features, a label and a last
-column with a difficulty level, which is not an input. The features are the basic
-features of a connection, the content features of \cref{sec:content-host-based-features} and the
-time-window and host-window aggregates of \cref{sec:time-window-connection-aggregates}.
-\texttt{protocol\_type}, \texttt{service} and \texttt{flag} are categorical, and
-\texttt{num\_outbound\_cmds} is zero in every record of KDDTrain+, so it carries nothing. After the
-one-hot coding the network has 122 inputs, 121 for seed 2 (\cref{sec:impl-nslkdd}).
-\Cref{tab:app-features-nslkdd} lists the columns.
+KDDTrain+ and KDDTest+ \citep{tavallaee2009kddcup99} have 41 features, a label and a final column
+with a difficulty level, which is not an input. The features are the basic features of a
+connection, the content features of \cref{sec:content-host-based-features} and the time-window and
+host-window aggregates of \cref{sec:time-window-connection-aggregates}. \texttt{protocol\_type},
+\texttt{service} and \texttt{flag} are categorical. \texttt{num\_outbound\_cmds} is zero in every
+record of KDDTrain+ and therefore carries no information. After one-hot coding the network has 122
+inputs, or 121 for seed 2 (\cref{sec:impl-nslkdd}). \Cref{tab:app-features-nslkdd} lists the
+columns.
 
 \section{CIC-IDS2017}
 
 The corrected version of \citet{liu2022error} is read as described in \cref{sec:impl-cic}. The
 columns \texttt{id}, \texttt{Flow ID}, \texttt{Src IP}, \texttt{Src Port}, \texttt{Dst IP},
-\texttt{Dst Port}, \texttt{Timestamp} and \texttt{Attempted Category} are not inputs: they name a
-flow, its endpoints or its time, or they repeat the label. Without the destination port, a scan
-whose flows differ only in the port scanned becomes a set of identical rows, which the cleaning
-removes. \texttt{Protocol} is categorical, with the names of the protocol numbers. The 82 input
-columns give the network 85 inputs (\cref{tab:app-features-cicids2017}).
+\texttt{Dst Port}, \texttt{Timestamp} and \texttt{Attempted Category} are not inputs, because they
+identify a flow, its endpoints or its time, or because they repeat the label. Once the destination
+port is removed, the flows of a scan that differ only in the port scanned become identical rows,
+and the cleaning removes them. \texttt{Protocol} is categorical and takes the names of the protocol
+numbers. The 82 input columns give the network 85 inputs (\cref{tab:app-features-cicids2017}).
 
 \section{CIC-DDoS2019}
 
-The columns \texttt{Flow ID}, \texttt{Source IP}, \texttt{Source Port}, \texttt{Destination IP},
-\texttt{Destination Port}, \texttt{Timestamp} and the unnamed row index are not inputs, for the
-same reasons, nor is \texttt{SimillarHTTP}, a text column. \texttt{Inbound} records the direction of the capture, not a
-property of the traffic, and is kept in the data but never given to a model. The header length
-written twice is read once (\cref{sec:impl-cic}). \texttt{Protocol} is categorical, and the 77
-input columns give the network 79 inputs. Twelve columns hold one value in the whole training day:
-the six bulk averages, three of the flag counts and three of the flag columns per direction
-(\cref{tab:app-features-cicddos2019}). They carry nothing to the models trained on that day.
+For the same reasons, the columns \texttt{Flow ID}, \texttt{Source IP}, \texttt{Source Port},
+\texttt{Destination IP}, \texttt{Destination Port}, \texttt{Timestamp} and the unnamed row index
+are not inputs, and neither is \texttt{SimillarHTTP}, a text column. \texttt{Inbound} records the
+direction of capture rather than a property of the traffic, so it is kept in the data but never
+given to a model. The header length, which the files contain twice, is read once
+(\cref{sec:impl-cic}). \texttt{Protocol} is categorical, and the 77 input columns give the network
+79 inputs. Twelve columns take a single value over the whole training day: the six bulk averages,
+three of the flag counts and three of the flag columns per direction
+(\cref{tab:app-features-cicddos2019}). They carry no information for the models trained on that day.
 
 \section{Cross-dataset mapping}
 
-The transfer of E9 trains on CIC-IDS2017 and tests on CIC-DDoS2019, whose flows come from two
-versions of CICFlowMeter. The common schema of \cref{sec:impl-schema} matches the columns by a
-normalised name and sixteen pairs by hand, and takes the names of CIC-DDoS2019.
+The transfer of E9 trains on CIC-IDS2017 and tests on CIC-DDoS2019, whose flows were extracted by
+two versions of CICFlowMeter. The common schema of \cref{sec:impl-schema} matches the columns by a
+normalised name, adds sixteen pairs matched by hand, and uses the names of CIC-DDoS2019.
 \Cref{tab:app-transfer-schema} lists the nineteen columns of CIC-IDS2017 that change name. Every
-column of CIC-DDoS2019 has a counterpart, and five columns of CIC-IDS2017 have none and stay out
-of the transfer: \texttt{Fwd RST Flags}, \texttt{Bwd RST Flags}, \texttt{ICMP Code},
-\texttt{ICMP Type} and \texttt{Total TCP Flow Time}. The common schema has 77 columns. Equal names do not
-make equal measures: the extractors differ, so a column with one name can be computed differently
-on the two sides.
+column of CIC-DDoS2019 has a counterpart, while five columns of CIC-IDS2017 have none and are left
+out of the transfer: \texttt{Fwd RST Flags}, \texttt{Bwd RST Flags}, \texttt{ICMP Code},
+\texttt{ICMP Type} and \texttt{Total TCP Flow Time}. The common schema therefore has 77 columns.
+Equal names do not guarantee equal measures: since the extractors differ, a column with the same
+name may be computed differently on the two sides.
 
 \input{back/appendixD_tables}

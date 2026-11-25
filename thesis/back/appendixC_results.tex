@@ -2,23 +2,25 @@
 \label{app:results}
 \chaptermark{Complete result tables} %running head
 
-This appendix gives in full the tables that \cref{ch:results} summarises. Unless a caption says otherwise, a value is
-the mean over seeds 0 to 9 of the test part, or the median of the paired differences over the same seeds, and a
-difference is B minus A. Arms, datasets and experiments are those of \cref{ch:benchmarking-methodology}.
-The last section gives the macro-F1 of every seed of the final runs, their accuracy and MCC, and
-their precision, recall and F1 per class, and the C5 measures per axiom. The confusion matrices of every run are in its result file.
+This appendix gives in full the tables that \cref{ch:results} summarises. Arms, datasets and
+experiments are those of \cref{ch:benchmarking-methodology}. Unless a caption says otherwise, a value
+is either the mean over seeds 0 to 9 on the test part or the median of the paired differences over the
+same seeds, where a difference is B minus A. The last section adds, for the final runs, the macro-F1
+of every seed, the accuracy and the MCC, the precision, recall and F1 of each class, and the C5
+measures of each axiom. The confusion matrix of every run is kept in its result file.
 
 \section{Final runs}
 
 \Cref{tab:app-ranks} gives the mean Friedman ranks behind the comparison of \cref{sec:res-significance},
-and \cref{tab:app-epochs} the epoch that the selection rule kept in the final runs of the four neural arms.
+and \cref{tab:app-epochs} gives the epoch that the selection rule kept in the final runs of the four
+neural arms.
 
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Mean Friedman ranks of the six learning arms of the confirmatory comparison over the ten seeds (1 is best).
-The Nemenyi critical difference is 2.38.}
+\caption{Mean Friedman ranks of the six learning arms of the confirmatory comparison over the ten seeds,
+where 1 is the best rank. The Nemenyi critical difference is 2.38.}
 \label{tab:app-ranks}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
@@ -40,8 +42,8 @@ Friedman $p$       & 0.0001 & $<$0.0001 & $<$0.0001 \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Epoch selected in the final runs of the four neural arms of the comparison, minimum to maximum over the ten
-seeds. The cap is 100 epochs; one NSL-KDD run of LTN-sup trained to the cap of 100 epochs.}
+\caption{Epoch selected in the final runs of the four neural arms of the comparison, from the minimum to the
+maximum over the ten seeds. The cap is 100 epochs, and one run of LTN-sup on NSL-KDD reached it.}
 \label{tab:app-epochs}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
@@ -59,17 +61,18 @@ LTN-full           & 25--84 & 16--53 & 13--42 \\
 \FloatBarrier
 \section{Sensitivity to the knowledge and to the semantics}
 
-These tables give every level of the checks that \cref{tab:res-sensitivity} summarises: the removal of
-one axiom or group in E3 (\cref{tab:app-e3}), the settings of the logic in E4 (\cref{tab:app-e4}) and the
-thinning of the rare classes in E8 (\cref{tab:app-e8}).
+These tables give every level of the checks that \cref{tab:res-sensitivity} summarises. E3 removes one
+axiom or group (\cref{tab:app-e3}), E4 changes one setting of the logic (\cref{tab:app-e4}), and E8 thins
+the rare classes (\cref{tab:app-e8}).
 
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{E3, test macro-F1 of LTN-full with one axiom or group removed from the training copy of the main knowledge
-base. The first two rows are the final runs. On NSL-KDD the group \texttt{dos} holds A1 alone and gave the same
-runs as the removal of A1.}
+\caption{E3, test macro-F1 of LTN-full when one axiom or group is removed from the training copy of the main
+knowledge base. The first two rows are the final runs. On NSL-KDD the group \texttt{dos} holds A1 alone, so its
+removal gave the same runs as the removal of A1. For the weak base, a removal is given as the paired difference
+from the weak base with all its axioms, with its interval and, where it stands out, the wins out of ten.}
 \label{tab:app-e3}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
@@ -95,10 +98,11 @@ Weak base, without U3 & $-$0.017 $[-0.024;\,-0.009]$, 0/10 & -- & -- \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{E4, change of the test macro-F1 when one setting of the logic is changed, setting minus the final runs of
-the same arm. In brackets the 95\,\% interval, or the wins of the changed setting out of ten and the $p$-value. A value
-with no bracket has a $p$-value above 0.1. The tuned values are $p=6$, widths factor 1.29 and $w=0.1$ on NSL-KDD, and
-$p=4$, 0.5337 and $w=0.5$ on CIC-IDS2017; the tuned setting is not run again.}
+\caption{E4, change of the test macro-F1 when one setting of the logic is changed: the changed setting minus the
+final runs of the same arm. Square brackets give the 95\,\% interval; the wins of the changed setting out of ten and
+the $p$-value follow it or stand in parentheses. A value with neither has a $p$-value above 0.1. The tuned values are
+$p=6$, a widths factor of 1.29 and $w=0.1$ on NSL-KDD, and $p=4$, 0.5337 and $w=0.5$ on CIC-IDS2017; the tuned setting
+itself is not run again.}
 \label{tab:app-e4}
 \scriptsize
 \setlength{\tabcolsep}{2pt}
@@ -126,8 +130,9 @@ $w=0.75$ & -- & $-$0.015 $[-0.034;\,-0.003]$, 2/10, 0.049 & -- & $-$0.003 \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{E8, knowledge effect (LTN-full minus LTN-sup) when 10, 25 and 50\,\% of the rows of the rare classes are kept,
-R2L and U2R on NSL-KDD, R2L, U2R and Botnet on CIC-IDS2017, and Normal on CIC-DDoS2019.}
+\caption{E8, knowledge effect (LTN-full minus LTN-sup) when 10, 25 or 50\,\% of the rows of the rare classes are
+kept. The rare classes are R2L and U2R on NSL-KDD, R2L, U2R and Botnet on CIC-IDS2017, and Normal on
+CIC-DDoS2019.}
 \label{tab:app-e8}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}llll@{}}
@@ -144,16 +149,17 @@ CIC-DDoS2019 & $-$0.000 & $-$0.001 & $-$0.001 (2/10, $p$ 0.08) \\
 \FloatBarrier
 \section{Unseen attacks and transfer}
 
-\Cref{tab:app-e9} gives the held-out labels of CIC-IDS2017 in E9, and \cref{tab:app-transfer-postcheck}
-the transfer to CIC-DDoS2019 with the post-check in enforce mode (\cref{sec:res-unseen}).
+\Cref{tab:app-e9} gives the labels of CIC-IDS2017 held out of training in E9, and
+\cref{tab:app-transfer-postcheck} gives the transfer to CIC-DDoS2019 with the post-check in enforce mode
+(\cref{sec:res-unseen}).
 
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{E9, held-out labels of CIC-IDS2017: share of the held-out flows detected, range over the arms, and share of
-their flows labelled Attempted that raise an alert. The scenarios \texttt{slow\_s1} and \texttt{ssh\_a3} add the slow
-DoS axiom and an R2L axiom extracted without SSH-Patator.}
+\caption{E9, labels of CIC-IDS2017 held out of training: share of the held-out flows that are detected, as a range
+over the arms, and share of their flows labelled Attempted that raise an alert. The scenarios \texttt{slow\_s1} and
+\texttt{ssh\_a3} add, respectively, the slow DoS axiom and an R2L axiom extracted without SSH-Patator.}
 \label{tab:app-e9}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{2.6cm}p{3.4cm}p{3.4cm}p{3.0cm}@{}}
@@ -170,8 +176,8 @@ Scenario & Held-out labels & Detected & Alerts on Attempted \\
 \centering
 \footnotesize
 \caption{E9, transfer: test macro-F1 of the model alone and with the post-check in enforce mode with
-\texttt{xfer\_mech}, and the mean per seed of the overrides that correct and that break a prediction. Saved models,
-scored on L1.}
+\texttt{xfer\_mech}, and the mean number of overrides per seed that correct or break a prediction. The saved models
+were scored on L1.}
 \label{tab:app-transfer-postcheck}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccc@{}}
@@ -192,17 +198,17 @@ LTN-sup              & 0.3201 & 0.7248 $\pm$ 0.1670 & 25\,899 & 478 \\
 \FloatBarrier
 \section{Perturbations, cost, effort and explanations}
 
-This section gives the noise of E10 (\cref{tab:app-e10}), the time per epoch of E13 (\cref{tab:app-e13}),
-the latency of E12 (\cref{tab:app-latency}), the effort estimates of E16 (\cref{tab:app-e16}), the
-explanation measures of E17 (\cref{tab:app-e17}) and the post-check in enforce mode on NSL-KDD
-(\cref{tab:app-postcheck}).
+This section gives the effect of noise in E10 (\cref{tab:app-e10}), the time per epoch in E13
+(\cref{tab:app-e13}), the inference latency in E12 (\cref{tab:app-latency}), the effort estimates of E16
+(\cref{tab:app-e16}), the explanation measures of E17 (\cref{tab:app-e17}) and the post-check in enforce
+mode on NSL-KDD (\cref{tab:app-postcheck}).
 
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{E10, change of the test macro-F1 of the model alone under the noise $S=0.5$, perturbed minus clean, median of
-the paired differences over seeds 0 to 9. Saved models of the final runs, scored on L1.}
+\caption{E10, change of the test macro-F1 of the model alone under noise at $S=0.5$: perturbed minus clean, as the
+median of the paired differences over seeds 0 to 9. The saved models of the final runs were scored on L1.}
 \label{tab:app-e10}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
@@ -223,9 +229,9 @@ XGBoost            & $-$0.023 & $-$0.514 & $-$0.037 \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{E13, time per epoch of LTN-full against the number of copies added to the training knowledge base, whose base
-holds $K$ axioms: median over three seeds and four epochs each, the first epoch left out, in seconds, and its ratio to
-the base. One process on L1.}
+\caption{E13, time per epoch of LTN-full against the number of axiom copies added to its training knowledge base,
+which holds $K$ axioms: median in seconds over three seeds of four epochs each, with the first epoch left out, and its
+ratio to the base. The runs used one process on L1.}
 \label{tab:app-e13}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}
@@ -247,8 +253,8 @@ Copies & s/epoch & ratio & s/epoch & ratio & s/epoch & ratio \\
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{E16, estimates of the effort of knowledge engineering, beside the number of axioms and the lines of each
-knowledge base, which are counted. The hours of a variant are those added to its base.}
+\caption{E16, estimated effort of knowledge engineering, beside the number of axioms and of lines of each knowledge
+base, which are counted. The hours of a variant are those it adds to its base.}
 \label{tab:app-e16}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lccc@{}}
@@ -273,7 +279,7 @@ Change of one rule                           & --   & --     & 0.5--1 \\
 \centering
 \footnotesize
 \caption{E17, explanation measures over the alerts in annotate mode: range over the six learned arms of the
-comparison, and the 1D-CNN apart.}
+comparison, with the 1D-CNN given apart.}
 \label{tab:app-e17}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcccccc@{}}
@@ -292,7 +298,7 @@ Conciseness  & 1.001      & --    & 1.000        & --    & 1.001        & -- \\
 \centering
 \footnotesize
 \caption{NSL-KDD, post-check in enforce mode with the main base: test macro-F1 of the model alone and after enforce,
-mean over seeds 0 to 9. The 1D-CNN loses 0.013 with enforce, as the median of its paired differences.}
+mean over seeds 0 to 9. The 1D-CNN, not listed, loses 0.013 with enforce as the median of its paired differences.}
 \label{tab:app-postcheck}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}lcc@{}}
@@ -312,7 +318,8 @@ XGBoost            & 0.5333 & 0.5094 \\
 \FloatBarrier
 \section{Every seed of the final runs}
 
-The tables of this section are written by \texttt{analysis/seed\_tables.py} from the result files
-of the final runs.
+The tables of this section are written by \texttt{analysis/seed\_tables.py} from the result files of
+the final runs. For each dataset they give the macro-F1 of every seed, the accuracy and the MCC, the
+precision, recall and F1 of each class, and the C5 measures of each axiom.
 
 \input{back/appendixC_seeds}

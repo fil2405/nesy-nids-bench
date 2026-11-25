@@ -2,14 +2,15 @@
 \label{app:repro}
 \chaptermark{Repository and reproduction} %running head
 
-This appendix describes the repository \texttt{fil2405/nesy-nids-bench} and the commands that
-rebuild the result files from the data and the tables from the result files. The principles are
-those of \cref{sec:harness-reproduce} and \cref{sec:impl-repro}: one run is one configuration and
-one seed and writes one result file, and every table is computed from the result files.
+This appendix describes the repository \texttt{fil2405/nesy-nids-bench}, the machines that ran the
+experiments, and the commands that rebuild the result files from the data and the tables from the
+result files. The principles are those of \cref{sec:harness-reproduce,sec:impl-repro}: a run is one
+configuration with one seed and writes one result file, and every table is computed from the result
+files.
 
 \section{Layout}
 
-\Cref{tab:app-layout} lists the directories of the repository and what each holds.
+\Cref{tab:app-layout} lists the directories of the repository and what each of them holds.
 
 \begin{table}[htbp]
 \centering
@@ -41,13 +42,14 @@ Directory & Content \\
 \section{Machines}
 \label{app:machines}
 
-The runs of the thesis used two environments, named L1 and S1 in the text. Their software is in
-\cref{tab:impl-environments}; their build is below.
+The runs of the thesis used two environments, called L1 and S1 in the text.
+\Cref{tab:impl-environments} gives their software, and the two subsections below give their
+hardware.
 
 \subsection{Laptop L1}
 \label{app:machine-l1}
 
-L1 is the laptop of the author; \cref{tab:app-machine-l1} gives its build.
+L1 is the laptop of the author, and \cref{tab:app-machine-l1} gives its build.
 
 \begin{table}[htbp]
 \centering
@@ -69,9 +71,9 @@ System & Windows 11, Debian under WSL2 \\
 \subsection{Server S1}
 \label{app:machine-s1}
 
-S1 denotes the rented GPU servers on which every run that trains a model ran, with the seeds of a run
-and the trials of a search as parallel processes (\cref{sec:impl-environment}). The providers are
-Hetzner and Runpod; \cref{tab:app-machine-s1} gives the configuration.
+S1 denotes the rented GPU servers that ran every run training a model. The seeds of a run and the
+trials of a search ran there as parallel processes (\cref{sec:impl-environment}). The servers were
+rented from Hetzner and Runpod, and \cref{tab:app-machine-s1} gives their configuration.
 
 \begin{table}[htbp]
 \centering
@@ -93,7 +95,8 @@ System & Linux, kernel 7.0.0-30 \\
 \section{Environment and data}
 
 The code needs Python 3.11 or later. The packages are listed in \texttt{requirements.txt}, and
-\texttt{requirements.lock} pins the versions of L1 (\cref{tab:impl-environments}).
+\texttt{requirements.lock} pins the versions installed on L1 (\cref{tab:impl-environments}). The
+following commands create the environment and run the tests.
 
 \begin{lstlisting}[language=bash,numbers=none]
 python3 -m venv .venv && source .venv/bin/activate
@@ -103,14 +106,15 @@ python -m pytest tests
 \end{lstlisting}
 
 The datasets go in the folders \texttt{nsl-kdd}, \texttt{cic-ids2017-improved} and
-\texttt{cic-ddos2019} of \texttt{data/raw}, or of the folder named by \texttt{NESYBENCH\_DATA}. The
-CIC loaders write their cleaned table to \texttt{data/interim} on the first read and reuse it.
-Tests that need a dataset are skipped when it is missing.
+\texttt{cic-ddos2019}, inside \texttt{data/raw} or inside the folder named by the variable
+\texttt{NESYBENCH\_DATA}. On the first read the CIC loaders write their cleaned table to
+\texttt{data/interim}, and later reads reuse it. Tests that need a missing dataset are skipped.
 
 \section{From the data to the result files}
 
-Each step skips the runs that already have a result file, so a stopped step is resumed by
-launching it again. \texttt{[workers]} is the number of runs at the same time.
+Each step skips the runs that already have a result file, so a step that was stopped resumes when
+it is launched again. The optional argument \texttt{[workers]} sets how many runs proceed at the
+same time.
 
 \begin{lstlisting}[language=bash,numbers=none]
 # tuning, then the 10 final seeds with test part and saved model
@@ -126,13 +130,12 @@ bash scripts/saved_runs.sh <dataset> <models>
 bash scripts/e13_time.sh <dataset>
 \end{lstlisting}
 
-\texttt{<dataset>} is \texttt{nslkdd}, \texttt{cicids2017} or \texttt{cicddos2019},
-\texttt{<models>} the folder of the saved models of the final runs, and
-\texttt{<arm>} one of \texttt{mlp\_noweights}, \texttt{mlp\_weights}, \texttt{cnn},
-\texttt{ltn\_sup}, \texttt{ltn\_full}, \texttt{rf}, \texttt{xgb}. A pattern selects stress
-configurations by name, for instance \texttt{'cicids2017\_ltn\_full\_tuned\_e3\_*'}. The
-configurations of the stress runs are written by \texttt{stress.py} from those of the final runs
-and are already in the repository.
+Here \texttt{<dataset>} is \texttt{nslkdd}, \texttt{cicids2017} or \texttt{cicddos2019};
+\texttt{<models>} is the folder of the saved models of the final runs; and \texttt{<arm>} is one of
+\texttt{mlp\_noweights}, \texttt{mlp\_weights}, \texttt{cnn}, \texttt{ltn\_sup},
+\texttt{ltn\_full}, \texttt{rf} and \texttt{xgb}. A pattern selects stress configurations by name,
+for instance \texttt{'cicids2017\_ltn\_full\_tuned\_e3\_*'}. The stress configurations are derived
+by \texttt{stress.py} from those of the final runs and are already in the repository.
 
 \section{From the result files to the tables}
 
@@ -142,19 +145,19 @@ One command rebuilds the tables of \cref{ch:results} and of \cref{app:results}:
 bash scripts/make_tables.sh [results]
 \end{lstlisting}
 
-It writes into \texttt{results/tables} one text file per table with the full output, the
-\LaTeX{} tables and the figures, and reports the tables whose result files are missing.
-\Cref{tab:app-repro-tables} maps the tables of the thesis to its files. The timings of E13 are
-printed by \texttt{e13\_time.sh} at its end, the effort estimates of E16 are in
-\texttt{kb/effort\_estimate.tsv}, \texttt{analysis/feature\_dictionary.py} writes the tables
-of \cref{app:features} and \texttt{analysis/seed\_tables.py} those of every seed in
-\cref{app:results}.
+The command writes into \texttt{results/tables} a text file with the full output of each table,
+together with the \LaTeX{} tables and the figures, and it reports every table whose result files
+are missing. \Cref{tab:app-repro-tables} maps the tables of the thesis to these files. A few tables
+come from elsewhere: \texttt{e13\_time.sh} prints the timings of E13 when it ends, the effort
+estimates of E16 are in \texttt{kb/effort\_estimate.tsv}, \texttt{analysis/feature\_dictionary.py}
+writes the tables of \cref{app:features}, and \texttt{analysis/seed\_tables.py} writes the tables of
+every seed in \cref{app:results}.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Tables of the thesis and the files of \texttt{results/tables} that hold them;
-\texttt{<ds>} is the dataset.}
+\caption{Tables of the thesis and the files of \texttt{results/tables} that hold them, where
+\texttt{<ds>} stands for the dataset.}
 \label{tab:app-repro-tables}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{5.4cm}p{7.8cm}@{}}
@@ -178,7 +181,7 @@ Every seed, classes and C5 of the final runs, \cref{tab:app-c5-nslkdd} and the t
 \end{tabular}
 \end{table}
 
-The result files of the final and stress runs and of the searches, and the saved models of the
-final runs, are not in the repository. They are available from the author on request; without them every table needs the runs
-of the previous section.
+The result files of the searches, of the final runs and of the stress runs, and the saved models
+of the final runs, are not in the repository. They are available from the author on request;
+without them, every table requires the runs of the previous section first.
 

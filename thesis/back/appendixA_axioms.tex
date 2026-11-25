@@ -2,24 +2,25 @@
 \label{app:axioms}
 
 This appendix lists the axioms of the knowledge bases described in
-\cref{sec:kb-format}. A row with conditions $C_1,\dots,C_k$ and target class $T$
-is the axiom $\forall x\,\bigl(C_1(x)\wedge\dots\wedge C_k(x)\rightarrow
-T(x)\bigr)$ over the classified units. An equality is a crisp predicate, and a
-comparison with a threshold is graded with the width of the file or crisp, as the
-run asks.
+\cref{sec:kb-format}. Each row of \cref{tab:kb-versions} is one axiom: its conditions
+$C_1,\dots,C_k$ and its target class $T$ form the formula
+$\forall x\,\bigl(C_1(x)\wedge\dots\wedge C_k(x)\rightarrow T(x)\bigr)$, where $x$
+ranges over the classified units. An equality is a crisp predicate. A comparison with a
+threshold is graded, with the width given in the file, unless the run asks for crisp
+conditions.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{The knowledge bases of the thesis. The confidence is measured on the
-training data of the dataset: the whole training file of NSL-KDD (125\,973
-records), which holds the training and validation parts of every seed, the training and validation parts of one seed of CIC-IDS2017
-(1\,372\,272 flows), and the training day of CIC-DDoS2019 after sampling and
-cleaning (340\,560 flows). Groups: D = \texttt{dos}, S = \texttt{dataset}.
+\caption{The knowledge bases of the thesis. The confidence is measured on the labelled
+data used to build each base: the whole training file of NSL-KDD (125\,973 records), which
+contains the training and validation parts of every seed; the training and validation parts
+of one seed of CIC-IDS2017 (1\,372\,272 flows); and the training day of CIC-DDoS2019 after
+sampling and cleaning (340\,560 flows). Groups: D = \texttt{dos}, S = \texttt{dataset}.
 Origins: M = \texttt{mechanism}, Da = \texttt{data}, I = \texttt{internship}.}
 \label{tab:kb-versions}
 \setlength{\tabcolsep}{3pt}
-\begin{tabular}{@{}p{2.9cm}p{0.6cm}p{5.0cm}p{1.0cm}p{1.1cm}p{0.9cm}@{}}
+\begin{tabular}{@{}p{2.9cm}p{0.6cm}p{4.9cm}p{1.0cm}p{1.2cm}p{0.9cm}@{}}
 \toprule
 Version & Id & Conditions & Target & Gr./Or. & Conf. \\
 \midrule
@@ -59,12 +60,13 @@ Version & Id & Conditions & Target & Gr./Or. & Conf. \\
 \end{tabular}
 \end{table}
 
-The A3 of \texttt{\_e9ssh} was found without the SSH-Patator flows, on 1\,369\,905
-flows, and its confidence is the sum over the two halves on which it was found and
-checked. The axioms of \texttt{\_weak} keep the conditions of the internship and read
-them on the raw columns, where ${>}\,0.5$ means that the event occurs at least once.
-The transfer of E9 uses two bases written in the column names of
-CIC-DDoS2019: \texttt{cic\_transfer\_xfer}, with A1 and A2 of \texttt{cicids2017\_v1}
-and target Attack, and \texttt{cic\_transfer\_xfer\_mech}, which adds the A1 of
-\texttt{cicddos2019\_v1} as M1. Their conditions are those of the table, with the columns
-renamed as in \cref{sec:impl-schema}.
+The axiom A3 of \texttt{\_e9ssh} was searched on the 1\,369\,905 flows that remain once the
+SSH-Patator flows are removed, and its confidence is computed over the two halves used to find
+it and to check it. The axioms of \texttt{\_weak} keep the conditions of the internship and
+read them on the raw columns, where ${>}\,0.5$ means that the event occurs at least once.
+
+The transfer of E9 uses two further bases, written in the column names of CIC-DDoS2019 with
+the renaming of \cref{sec:impl-schema}. The base \texttt{cic\_transfer\_xfer} holds A1 and A2
+of \texttt{cicids2017\_v1}, with Attack as their target. The base
+\texttt{cic\_transfer\_xfer\_mech} adds the axiom A1 of \texttt{cicddos2019\_v1}, named M1.
+Apart from the names of the columns, their conditions are those of the table.

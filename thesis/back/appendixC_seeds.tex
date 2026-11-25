@@ -3,7 +3,7 @@
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{NSL-KDD, test macro-F1 of every seed of the final runs. The rule-only classifier has one value, repeated.}
+\caption{NSL-KDD, test macro-F1 of each seed in the final runs. The rule-only classifier learns nothing, so its single value is repeated.}
 \label{tab:app-seeds-nslkdd}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -27,7 +27,7 @@ Seed & Rules & MLP nw & MLP w & CNN & LTN-sup & LTN-full & RF & XGB \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{NSL-KDD, accuracy and MCC on the test part, mean $\pm$ sample deviation over the seeds.}
+\caption{NSL-KDD, accuracy and MCC on the test part, as mean $\pm$ sample standard deviation over the seeds.}
 \label{tab:app-secondary-nslkdd}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcc@{}}
@@ -49,7 +49,7 @@ XGBoost & 0.7805 $\pm$ 0.0085 & 0.6840 $\pm$ 0.0121 \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{NSL-KDD, precision (P), recall (R) and F1 per class on the test part, mean over the seeds.}
+\caption{NSL-KDD, precision (P), recall (R) and F1 of each class on the test part, mean over the seeds.}
 \label{tab:app-classes-nslkdd}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrrrrr@{}}
@@ -87,7 +87,7 @@ XGBoost & P & 0.684 & 0.964 & 0.847 & 0.924 & 0.355 \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{NSL-KDD, C5 on the test part per axiom of the main base, mean over the seeds: axiom-level satisfaction (Sat.) and domain-rule violation rate (Viol.) on the flows that the axiom covers.}
+\caption{NSL-KDD, C5 measures of each axiom of the main knowledge base on the test part, mean over the seeds: the axiom-level satisfaction (Sat.) and the domain-rule violation rate (Viol.), both on the flows that the axiom covers.}
 \label{tab:app-c5-nslkdd}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrrr@{}}
@@ -117,7 +117,7 @@ XGBoost & Sat. & 0.731 & 0.750 & 0.138 \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{CIC-IDS2017, test macro-F1 of every seed of the final runs. The rule-only classifier has one value, repeated.}
+\caption{CIC-IDS2017, test macro-F1 of each seed in the final runs. The rule-only classifier learns nothing, so its single value is repeated.}
 \label{tab:app-seeds-cicids2017}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -141,7 +141,7 @@ Seed & Rules & MLP nw & MLP w & CNN & LTN-sup & LTN-full & RF & XGB \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{CIC-IDS2017, accuracy and MCC on the test part, mean $\pm$ sample deviation over the seeds.}
+\caption{CIC-IDS2017, accuracy and MCC on the test part, as mean $\pm$ sample standard deviation over the seeds.}
 \label{tab:app-secondary-cicids2017}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcc@{}}
@@ -163,7 +163,7 @@ XGBoost & 0.9993 $\pm$ 0.0003 & 0.9974 $\pm$ 0.0011 \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{CIC-IDS2017, precision (P), recall (R) and F1 per class on the test part, mean over the seeds.}
+\caption{CIC-IDS2017, precision (P), recall (R) and F1 of each class on the test part, mean over the seeds.}
 \label{tab:app-classes-cicids2017}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrrrrrrr@{}}
@@ -201,7 +201,7 @@ XGBoost & P & 1.000 & 1.000 & 1.000 & 0.876 & 1.000 & 1.000 & 0.999 \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{CIC-IDS2017, C5 on the test part per axiom of the main base, mean over the seeds: axiom-level satisfaction (Sat.) and domain-rule violation rate (Viol.) on the flows that the axiom covers.}
+\caption{CIC-IDS2017, C5 measures of each axiom of the main knowledge base on the test part, mean over the seeds: the axiom-level satisfaction (Sat.) and the domain-rule violation rate (Viol.), both on the flows that the axiom covers.}
 \label{tab:app-c5-cicids2017}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrr@{}}
@@ -231,7 +231,7 @@ XGBoost & Sat. & 0.737 & 0.726 \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{CIC-DDoS2019, test macro-F1 of every seed of the final runs. The rule-only classifier has one value, repeated.}
+\caption{CIC-DDoS2019, test macro-F1 of each seed in the final runs. The rule-only classifier learns nothing, so its single value is repeated.}
 \label{tab:app-seeds-cicddos2019}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lrrrrrrrr@{}}
@@ -255,7 +255,7 @@ Seed & Rules & MLP nw & MLP w & CNN & LTN-sup & LTN-full & RF & XGB \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{CIC-DDoS2019, accuracy and MCC on the test part, mean $\pm$ sample deviation over the seeds.}
+\caption{CIC-DDoS2019, accuracy and MCC on the test part, as mean $\pm$ sample standard deviation over the seeds.}
 \label{tab:app-secondary-cicddos2019}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}lcc@{}}
@@ -277,7 +277,7 @@ XGBoost & 0.9698 $\pm$ 0.0093 & 0.9389 $\pm$ 0.0193 \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{CIC-DDoS2019, precision (P), recall (R) and F1 per class on the test part, mean over the seeds.}
+\caption{CIC-DDoS2019, precision (P), recall (R) and F1 of each class on the test part, mean over the seeds.}
 \label{tab:app-classes-cicddos2019}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrr@{}}
@@ -315,7 +315,7 @@ XGBoost & P & 0.983 & 0.953 \\
 \begin{table}[htbp]
 \centering
 \scriptsize
-\caption{CIC-DDoS2019, C5 on the test part per axiom of the main base, mean over the seeds: axiom-level satisfaction (Sat.) and domain-rule violation rate (Viol.) on the flows that the axiom covers.}
+\caption{CIC-DDoS2019, C5 measures of each axiom of the main knowledge base on the test part, mean over the seeds: the axiom-level satisfaction (Sat.) and the domain-rule violation rate (Viol.), both on the flows that the axiom covers.}
 \label{tab:app-c5-cicddos2019}
 \setlength{\tabcolsep}{3pt}
 \begin{tabular}{@{}llrr@{}}

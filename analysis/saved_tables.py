@@ -196,8 +196,9 @@ def latency_detail(folder):
 
 def latency_tex(rows):
     lines = [r"\begin{table}[htbp]", r"\centering", r"\footnotesize",
-             r"\caption{E12, the model alone on the CPU of L1, saved model of seed 0: latency percentiles "
-             r"with one row per call, rows per second with 1024 rows per call, and the size of the saved files.}",
+             r"\caption{E12, inference of the model alone on the CPU of L1, with the saved model of seed 0: latency "
+             r"percentiles with one row per call, throughput in rows per second with 1024 rows per call, and size of "
+             r"the saved files.}",
              r"\label{tab:app-latency}", r"\setlength{\tabcolsep}{4pt}", r"\begin{tabular}{@{}llrrrrr@{}}",
              r"\toprule", r"Dataset & Arm & p50 ms & p95 ms & p99 ms & rows/s & MB \\", r"\midrule"]
     last = None

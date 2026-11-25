@@ -59,14 +59,14 @@ def seed_table(ds, arms):
     for s in seeds:
         rows.append([str(s)] + [f"{t[s]['macro_f1']:.4f}" if s in t else "--" for *_, t in arms])
     return table(["Seed"] + [short for _, _, short, _ in arms], rows,
-                 f"{DATASETS[ds]}, test macro-F1 of every seed of the final runs. The rule-only classifier has one "
-                 f"value, repeated.", f"tab:app-seeds-{ds}", "l" + "r" * len(arms))
+                 f"{DATASETS[ds]}, test macro-F1 of each seed in the final runs. The rule-only classifier learns nothing, "
+                 f"so its single value is repeated.", f"tab:app-seeds-{ds}", "l" + "r" * len(arms))
 
 
 def secondary_table(ds, arms):
     rows = [[name, ms([t[s]["accuracy"] for s in t]), ms([t[s]["mcc"] for s in t])] for _, name, _, t in arms]
     return table(["Arm", "Accuracy", "MCC"], rows,
-                 f"{DATASETS[ds]}, accuracy and MCC on the test part, mean $\\pm$ sample deviation over the seeds.",
+                 f"{DATASETS[ds]}, accuracy and MCC on the test part, as mean $\\pm$ sample standard deviation over the seeds.",
                  f"tab:app-secondary-{ds}", "lcc")
 
 
@@ -78,7 +78,7 @@ def class_table(ds, arms):
             vals = [np.mean([t[s][key][i] for s in t]) for i in range(len(classes))]
             rows.append([name if tag == "P" else "", tag] + [f"{v:.3f}" for v in vals])
     return table(["Arm", ""] + list(classes), rows,
-                 f"{DATASETS[ds]}, precision (P), recall (R) and F1 per class on the test part, mean over the seeds.",
+                 f"{DATASETS[ds]}, precision (P), recall (R) and F1 of each class on the test part, mean over the seeds.",
                  f"tab:app-classes-{ds}", "ll" + "r" * len(classes))
 
 
@@ -100,8 +100,9 @@ def c5_table(ds, arms):
                 cells.append(f"{np.mean(v):.3f}" if v else "--")
             rows.append([name if tag == "Sat." else "", tag] + cells)
     return table(["Arm", ""] + ids, rows,
-                 f"{DATASETS[ds]}, C5 on the test part per axiom of the main base, mean over the seeds: axiom-level "
-                 f"satisfaction (Sat.) and domain-rule violation rate (Viol.) on the flows that the axiom covers.",
+                 f"{DATASETS[ds]}, C5 measures of each axiom of the main knowledge base on the test part, mean over the "
+                 f"seeds: the axiom-level satisfaction (Sat.) and the domain-rule violation rate (Viol.), both on the flows "
+                 f"that the axiom covers.",
                  f"tab:app-c5-{ds}", "ll" + "r" * len(ids))
 
 

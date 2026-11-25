@@ -2,17 +2,17 @@
 \label{app:hyperparameters}
 \chaptermark{Hyperparameter grids} %running head
 
-\Cref{tab:tuning-spaces} gives the space of each arm (\cref{sec:matched-tuning}). Each arm
-is searched with 20 trials of 3 seeds. Ranges are uniform, log-uniform (log) or a list.
-Fixed in every trial are, for the neural arms, the network of \cref{sec:impl-mlp} or that of the
-1D-CNN, batches of 256 and at most 100 epochs; for XGBoost at most 300 rounds; and for every arm
-the selection rule of \cref{sec:matched-tuning}. On CIC-IDS2017 the trials train on a quarter of
-the Normal rows.
+\Cref{tab:tuning-spaces} gives the search space of each arm (\cref{sec:matched-tuning}). Every
+arm is searched with 20 trials, and each trial is scored on three seeds. A range is uniform,
+log-uniform (marked log) or a list of values. Some settings are fixed in every trial: the neural
+arms use the network of \cref{sec:impl-mlp}, or that of the 1D-CNN, with batches of 256 and at
+most 100 epochs; XGBoost runs at most 300 rounds; and every arm follows the selection rule of
+\cref{sec:matched-tuning}. On CIC-IDS2017 the trials train on a quarter of the Normal rows.
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Search spaces.}
+\caption{Search space of each arm.}
 \label{tab:tuning-spaces}
 \setlength{\tabcolsep}{4pt}
 \begin{tabular}{@{}p{2.3cm}p{10.3cm}@{}}
@@ -38,16 +38,16 @@ Rule-only & None; nothing is learned \\
 \end{tabular}
 \end{table}
 
-\Cref{tab:tuning-selected} gives the values chosen by the search and used by the final runs. The
-same draw of the Latin hypercube can win on more than one dataset, since the search seed and the
-space are the same, and the learning rate $3.4\cdot10^{-4}$ of MLP-CE with weights and of the
-1D-CNN on the CIC datasets is one such draw. The two trees on NSL-KDD were searched on the laptop L1 (\cref{app:machine-l1})
-(\cref{sec:impl-environment}).
+\Cref{tab:tuning-selected} gives the values chosen by the search, which the final runs use.
+Since the search seed and the space are shared across datasets, the same draw of the Latin
+hypercube can win on more than one of them: the learning rate of $3.4\cdot10^{-4}$, chosen by
+MLP-CE with weights and by the 1D-CNN on both CIC datasets, is one such draw. The two tree
+ensembles on NSL-KDD were searched on the laptop L1 (\cref{sec:impl-environment}).
 
 \begin{table}[htbp]
 \centering
 \footnotesize
-\caption{Values selected by the search, used by the ten final runs. lr: learning rate; $\gamma$:
+\caption{Values selected by the search and used by the ten final runs. lr: learning rate; $\gamma$:
 exponent of the class weights; $\alpha$: exponent of the batch quota per class; $m$: minimum
 examples per class in a batch; $p$: exponent of the aggregator; $w$: weight of the domain axioms;
 $s$: scale of the widths.}
