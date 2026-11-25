@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Every table of Ch. 10 and Appendix C from the result files, plus the values the open FIXMEs ask for.
+# Every table of Ch. 10 and Appendix C from the result files.
 #   bash make_tables.sh [results_dir]
 # Output in <results_dir>/tables: one .txt per command, the .tex tables and the figures,
 # then tables.tar.gz. A command whose files are missing is reported and skipped.
@@ -9,7 +9,7 @@ cd "$(dirname "$0")" || exit 1
 ROOT="$PWD"
 RES="${1:-results}"
 OUT="$RES/tables"
-PY="$(command -v python || command -v python3)" || { echo "python non trovato"; exit 1; }
+PY="$(command -v python || command -v python3)" || { echo "python not found"; exit 1; }
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 mkdir -p "$OUT"
 FAILED=()
@@ -62,4 +62,4 @@ run tuning_epoch_cap "$PY" $A/epoch_cap_report.py "$RES/tuning"
 run selected_values "$PY" $A/selected_values.py --results-dir "$RES"
 
 tar -czf tables.tar.gz -C "$RES" tables
-echo "Archivio tables.tar.gz, comandi saltati: ${#FAILED[@]} ${FAILED[*]:-}"
+echo "Archive tables.tar.gz, skipped commands: ${#FAILED[@]} ${FAILED[*]:-}"

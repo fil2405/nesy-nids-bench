@@ -1,3 +1,5 @@
+"""LTN-full: the common network trained on supervised and domain axioms."""
+
 import numpy as np
 import tensorflow as tf
 import tf_keras

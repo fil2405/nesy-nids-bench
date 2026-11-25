@@ -1,3 +1,5 @@
+"""NSL-KDD: KDDTrain+ and KDDTest+, attack names mapped to five classes."""
+
 import pandas as pd
 
 from .base import CLASS_COL, DATA_ROOT, LABEL_COL, DatasetSpec

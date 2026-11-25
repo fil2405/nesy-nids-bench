@@ -1,3 +1,5 @@
+"""Mean and deviation of every measure over the seeds of each run."""
+
 import argparse
 import json
 from collections import defaultdict

@@ -1,3 +1,5 @@
+"""Real Logic operators of the thesis: Reichenbach implication and pMeanError aggregation."""
+
 from functools import lru_cache
 
 import numpy as np

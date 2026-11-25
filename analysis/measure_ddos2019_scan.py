@@ -1,4 +1,4 @@
-"""Size of CIC-DDoS2019: rows per file and per label, read speed (plan M5, not a result).
+"""Size of CIC-DDoS2019: rows per file and per label, read speed (a cost check, not a result).
 
     python analysis/measure_ddos2019_scan.py --source <dir or zips> --workdir <dir> --out scan.txt
 

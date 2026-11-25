@@ -1,3 +1,5 @@
+"""MLP-CE: the common network trained with cross-entropy, with or without class weights."""
+
 import tf_keras
 import numpy as np
 

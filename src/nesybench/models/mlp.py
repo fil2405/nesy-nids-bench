@@ -1,3 +1,5 @@
+"""The common network shared by the four neural arms, and its save format."""
+
 from pathlib import Path
 
 import tf_keras

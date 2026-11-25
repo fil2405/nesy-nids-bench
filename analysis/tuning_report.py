@@ -1,9 +1,9 @@
-"""Riepilogo dei tuning: prova migliore, bordi dello spazio, tempi, tetto di epoche.
+"""Summary of the searches: best trial, edges of the space, times, epoch cap.
 
     python analysis/tuning_report.py [results/tuning_cic]
 
-Legge i tune_*.json di ogni braccio e le run tune_*_tNN_seedNN.json se ci sono.
-Solo validation, solo lettura.
+Reads the tune_*.json of each arm and the tune_*_tNN_seedNN.json runs if present.
+Validation only, read only.
 """
 import glob
 import json
@@ -13,7 +13,7 @@ import sys
 from collections import defaultdict
 from pathlib import Path
 
-EDGE = 0.05  # quota del range che conta come bordo per i parametri continui
+EDGE = 0.05  # share of the range counted as an edge for continuous parameters
 
 
 def is_summary(path):
@@ -21,7 +21,7 @@ def is_summary(path):
 
 
 def edge_of(value, spec):
-    """'min', 'max' o None per un valore rispetto alla sua voce dello spazio."""
+    """'min', 'max' or None for a value against its entry of the space."""
     kind, arg = next(iter(spec.items()))
     if kind == "choice":
         nums = [a for a in arg if isinstance(a, (int, float)) and not isinstance(a, bool)]
@@ -42,25 +42,25 @@ def arm_report(summary):
     tid = summary["tuning_id"]
     trials = summary["trials"]
     ok = sorted((t for t in trials if t["status"] == "ok"), key=lambda t: -t["mean"])
-    print(f"{tid}  prove {len(ok)}/{summary['budget']} ok, {len(trials) - len(ok)} fallite")
+    print(f"{tid}  trials {len(ok)}/{summary['budget']} ok, {len(trials) - len(ok)} failed")
     if summary.get("trial_set"):
-        print(f"  solo nelle prove: {summary['trial_set']}")
+        print(f"  trials only: {summary['trial_set']}")
     if not ok:
         print()
         return
     best = ok[0]
-    print(f"  migliore: prova {best['trial']}  {best['mean']:.4f} +- {best['std']:.4f}  "
+    print(f"  best: trial {best['trial']}  {best['mean']:.4f} +- {best['std']:.4f}  "
           f"seed {[round(s, 4) for s in best['seed_scores']]}")
-    gaps = "  ".join(f"{t['mean']:.4f} (prova {t['trial']})" for t in ok[1:3])
-    print(f"  seguenti: {gaps}   peggiore {ok[-1]['mean']:.4f}")
+    gaps = "  ".join(f"{t['mean']:.4f} (trial {t['trial']})" for t in ok[1:3])
+    print(f"  next: {gaps}   worst {ok[-1]['mean']:.4f}")
     edges = []
     for key, value in best["params"].items():
         side = edge_of(value, summary["space"][key])
         edges.append(f"{key}={value}" + (f" [{side}]" if side else ""))
-    print("  parametri: " + ", ".join(edges))
+    print("  parameters: " + ", ".join(edges))
     fit = sum(t["fit_s_mean"] * len(summary["seeds"]) for t in ok)
-    print(f"  fit: migliore {best['fit_s_mean']:.0f} s per seed, "
-          f"somma di tutte le prove {fit / 3600:.2f} h")
+    print(f"  fit: best {best['fit_s_mean']:.0f} s per seed, "
+          f"sum over all trials {fit / 3600:.2f} h")
     commits = sorted({c for t in ok for c in t["git_commits"]})
     dirty = any(t["git_dirty"] for t in ok)
     print(f"  commit {','.join(commits)}  git_dirty={dirty}\n")
@@ -92,9 +92,9 @@ def epoch_report(runs, best_trial):
                          len(chosen), sum(s[1] for s in chosen), sum(s[2] for s in chosen)))
     if not rows:
         return
-    print("Tetto di epoche (run al tetto, migliore epoca nelle ultime due; poi la prova scelta)")
+    print("Epoch cap (runs at the cap, best epoch in the last two; then the chosen trial)")
     for tid, n, hit, late, nc, hc, lc in rows:
-        print(f"  {tid:34} {hit:>3}/{n:<3} {late:>3}/{n:<3} | scelta: {hc}/{nc} {lc}/{nc}")
+        print(f"  {tid:34} {hit:>3}/{n:<3} {late:>3}/{n:<3} | chosen: {hc}/{nc} {lc}/{nc}")
     print()
 
 
@@ -102,7 +102,7 @@ def machines(runs):
     seen = {(r["machine"], r["versions"].get("tensorflow"), r["versions"].get("xgboost"),
              r["versions"].get("sklearn")) for recs in runs.values() for r in recs}
     for m in sorted(seen, key=str):
-        print(f"macchina: {m[0]}  tensorflow {m[1]}  xgboost {m[2]}  sklearn {m[3]}")
+        print(f"machine: {m[0]}  tensorflow {m[1]}  xgboost {m[2]}  sklearn {m[3]}")
 
 
 def main():
@@ -110,7 +110,7 @@ def main():
     summaries = [json.loads(Path(f).read_text())
                  for f in sorted(glob.glob(str(root / "tune_*.json"))) if is_summary(f)]
     if not summaries:
-        raise SystemExit(f"nessun riepilogo tune_*.json in {root}")
+        raise SystemExit(f"no tune_*.json summary in {root}")
     for s in summaries:
         arm_report(s)
     runs = seed_files(root)

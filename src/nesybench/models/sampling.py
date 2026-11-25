@@ -1,3 +1,5 @@
+"""Batches with per-class quotas for the LTN arms."""
+
 import math
 
 import numpy as np

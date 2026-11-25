@@ -1,9 +1,9 @@
-"""Controlli sui dati dei CIC: conflitti di etichetta per classe e quanto e' facile il problema.
+"""Checks on the CIC data: label conflicts per class, and how easy the problem is.
 
     python analysis/cic_sanity.py [cicddos2019 cicids2017]
 
-Legge solo la parte train (il test non si apre). Il taglio 80/20 e' casuale come
-il validation dei tuning: i numeri non sono risultati, misurano la difficolta' dei dati.
+Reads the train part only; the test part is never opened. The 80/20 cut is random, like the
+tuning validation: the numbers are not results, they measure how hard the data are.
 """
 import sys
 
@@ -22,7 +22,7 @@ def feature_frame(df, spec):
 
 
 def conflicts(df, spec):
-    """Righe con lo stesso vettore di feature (quelle viste dai modelli) e etichette diverse."""
+    """Rows with the same feature vector (the one the models see) and different labels."""
     X, cols = feature_frame(df, spec)
     key = pd.util.hash_pandas_object(X, index=False)
     by_key = df.groupby(key)
@@ -54,14 +54,14 @@ def report(name):
     spec = get_spec(name)
     df = load_dataset(name, "train")
     print(f"== {name}")
-    print("classi:", df[CLASS_COL].value_counts().to_dict())
+    print("classes:", df[CLASS_COL].value_counts().to_dict())
     c = conflicts(df, spec)
-    print(f"righe {c['rows']}, vettori distinti {c['distinct_vectors']}")
-    print(f"righe con stesso vettore e etichetta fine diversa: {c['rows_label_conflict']}")
-    print(f"righe con stesso vettore e classe diversa: {c['rows_class_conflict']} "
+    print(f"rows {c['rows']}, distinct vectors {c['distinct_vectors']}")
+    print(f"rows with the same vector and a different fine label: {c['rows_label_conflict']}")
+    print(f"rows with the same vector and a different class: {c['rows_class_conflict']} "
           f"{c['class_conflict_by_class']}")
     for depth, score, root in trees(df, spec):
-        print(f"albero di profondita' {depth}: macro-F1 {score:.4f} (radice: {root})")
+        print(f"tree of depth {depth}: macro-F1 {score:.4f} (root: {root})")
     print()
 
 

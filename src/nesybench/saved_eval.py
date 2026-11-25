@@ -180,14 +180,14 @@ def main(argv=None):
         stored = _stored(args.results_dir, run_id, seed, args.part)
         result["stored_macro_f1"] = stored
         per_seed[seed] = result
-        diff = "" if stored is None else f", salvato {stored:.4f}"
+        diff = "" if stored is None else f", stored {stored:.4f}"
         print(f"seed {seed}: {args.part} macro-F1 {result['macro_f1']:.4f}{diff}; "
               + ", ".join(f"{m} {result['postcheck'][m]['macro_f1']:.4f}" for m in args.modes))
 
     if missing:
-        print(f"modelli mancanti per i seed {missing}")
+        print(f"missing models for seeds {missing}")
     if not per_seed:
-        raise SystemExit("nessun modello trovato")
+        raise SystemExit("no model found")
     report = {"run_id": run_id, "part": args.part, "kb": kb.version, "modes": args.modes,
               "per_seed": {str(k): v for k, v in per_seed.items()}, "summary": summarize(per_seed, args.modes)}
     path = report_path(args.out, run_id, args.part, kb.version)

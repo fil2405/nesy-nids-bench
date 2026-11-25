@@ -10,11 +10,11 @@ cd "$(dirname "$0")" || exit 1
 ROOT="$PWD"
 
 DS="${1:-}"
-case " nslkdd cicids2017 cicddos2019 " in *" $DS "*) ;; *) echo "Uso: bash e13_time.sh <nslkdd|cicids2017|cicddos2019> [epoche] [seed...]"; exit 2 ;; esac
+case " nslkdd cicids2017 cicddos2019 " in *" $DS "*) ;; *) echo "Usage: bash e13_time.sh <nslkdd|cicids2017|cicddos2019> [epochs] [seed...]"; exit 2 ;; esac
 EPOCHS="${2:-5}"
 shift $(( $# >= 2 ? 2 : 1 ))
 SEEDS="${*:-0 1 2}"
-PY="$(command -v python || command -v python3)" || { echo "python non trovato"; exit 1; }
+PY="$(command -v python || command -v python3)" || { echo "python not found"; exit 1; }
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
 OUT="results/e13_time"
@@ -28,7 +28,7 @@ from nesybench.logic.kb import load_kb
 ds, epochs, out = sys.argv[1], int(sys.argv[2]), sys.argv[3]
 files = sorted(glob.glob(f"configs/stress/{ds}_ltn_full_tuned_e13_k*.yaml"))
 if not files:
-    sys.exit(f"nessuna config E13 per {ds}")
+    sys.exit(f"no E13 config for {ds}")
 base = yaml.safe_load(open(files[0]))
 base.pop("kb_edit")
 base["run_id"] = re.sub(r"_e13_k\d+$", "", base["run_id"])
@@ -49,7 +49,7 @@ for seed in $SEEDS; do
         RUN_ID="$(basename "$CFG" .yaml)"
         echo "$(date +%T) $RUN_ID seed $seed"
         "$PY" -m nesybench.run --config "$CFG" --seeds "$seed" --resume --results-dir "$OUT" \
-            > "logs/${RUN_ID}_s${seed}.log" 2>&1 || { echo "ERRORE: logs/${RUN_ID}_s${seed}.log"; exit 1; }
+            > "logs/${RUN_ID}_s${seed}.log" 2>&1 || { echo "ERROR: logs/${RUN_ID}_s${seed}.log"; exit 1; }
     done
 done
 
@@ -63,8 +63,8 @@ for f in glob.glob(f"{out}/{ds}_ltn_full_tuned_e13t_k*_seed*.json"):
     k = int(re.search(r"_k(\d+)_seed", f)[1])
     by_k.setdefault(k, []).extend(r["training"]["epoch_seconds"][1:])
 base = np.median(by_k[min(by_k)])
-print(f"{ds} E13: secondi per epoca (mediana, prima epoca esclusa), un processo, {r['machine']}")
+print(f"{ds} E13: seconds per epoch (median, first epoch left out), one process, {r['machine']}")
 for k in sorted(by_k):
     m = np.median(by_k[k])
-    print(f"  K={k:2d}  epoche {len(by_k[k]):3d}  mediana {m:7.3f} s  rapporto sulla base {m / base:5.3f}")
+    print(f"  K={k:2d}  epochs {len(by_k[k]):3d}  median {m:7.3f} s  ratio to base {m / base:5.3f}")
 PY

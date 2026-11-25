@@ -115,9 +115,9 @@ def main(argv=None):
             for b, r in rep["threshold"].items()) + f"; area costo {rep['cost']['area']:.4f}")
 
     if missing:
-        print(f"modelli mancanti per i seed {missing}")
+        print(f"missing models for seeds {missing}")
     if not per_seed:
-        raise SystemExit("nessun modello trovato")
+        raise SystemExit("no model found")
     out = Path(args.out)
     path = out if out.suffix == ".json" else out / f"{run_id}.json"
     path.parent.mkdir(parents=True, exist_ok=True)

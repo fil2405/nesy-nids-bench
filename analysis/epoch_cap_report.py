@@ -1,9 +1,9 @@
-"""Quante run di tuning toccano il tetto di epoche (decisioni_protocollo.md §36, punto 21).
+"""How many tuning runs reach the epoch cap.
 
     python analysis/epoch_cap_report.py [results/tuning]
 
-Per ogni braccio neurale: quota di run con epochs_run == max_epochs, quota con la migliore
-epoca nelle ultime due, e gli stessi numeri per la prova scelta. Solo lettura dei JSON.
+For each neural arm: share of runs with epochs_run == max_epochs, share with the best epoch in
+the last two, and the same counts for the chosen trial. Reads the JSON files only.
 """
 import glob
 import json
@@ -35,7 +35,7 @@ for f in sorted(glob.glob(str(root / "tune_*_t??_seed*.json"))):
         "hit": tr["epochs_run"] >= cap, "late": tr["best_epoch"] >= cap - 1,
     })
 
-print(f"{'braccio':34} {'run':>5} {'al tetto':>9} {'migliore finale':>16} | {'prova scelta: run':>18} {'al tetto':>9} {'finale':>7}")
+print(f"{'arm':34} {'runs':>5} {'at cap':>9} {'best is late':>16} | {'chosen trial: runs':>18} {'at cap':>9} {'late':>7}")
 for tid, runs in sorted(arms.items()):
     n = len(runs)
     hit, late = sum(x["hit"] for x in runs), sum(x["late"] for x in runs)
@@ -43,4 +43,4 @@ for tid, runs in sorted(arms.items()):
     print(f"{tid:34} {n:>5} {hit:>4}/{n:<4} {late:>9}/{n:<5} | {len(chosen):>18} "
           f"{sum(x['hit'] for x in chosen):>9} {sum(x['late'] for x in chosen):>7}")
 if not arms:
-    print("nessuna run con epochs_run: niente da leggere (i bracci classici non hanno epoche)")
+    print("no run with epochs_run: nothing to read (the classical arms have no epochs)")

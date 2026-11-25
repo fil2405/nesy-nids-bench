@@ -14,16 +14,16 @@ GROUPS_OK="e3 e11 e13 weak all"
 DS="${1:-}"
 GROUP="${2:-}"
 WORKERS="${3:-1}"
-die() { echo "ERRORE: $*" >&2; exit 1; }
+die() { echo "ERROR: $*" >&2; exit 1; }
 
 usage() {
-    echo "Uso: bash stress_ltn.sh <dataset> <gruppo> [processi]"
-    echo "Dataset: $DATASETS"; echo "Gruppi: $GROUPS_OK"; exit 2
+    echo "Usage: bash stress_ltn.sh <dataset> <group> [workers]"
+    echo "Dataset: $DATASETS"; echo "Groups: $GROUPS_OK"; exit 2
 }
 case " $DATASETS " in *" $DS "*) ;; *) usage ;; esac
 case " $GROUPS_OK " in *" $GROUP "*) ;; *) usage ;; esac
 [[ "$WORKERS" =~ ^[1-9][0-9]*$ ]] || die "processi: serve un intero >= 1 (ricevuto: $WORKERS)"
-PY="$(command -v python || command -v python3)" || die "python non trovato (attivare il venv)"
+PY="$(command -v python || command -v python3)" || die "python not found (activate the venv)"
 
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
 export PYTHONUNBUFFERED=1
@@ -47,15 +47,15 @@ for f in configs/stress/${DS}_*.yaml; do
     esac
     if [ "$GROUP" = all ] || [ "$GROUP" = "$kind" ]; then FILES+=("$f"); fi
 done
-[ "${#FILES[@]}" -gt 0 ] || die "nessuna config $DS/$GROUP in configs/stress"
+[ "${#FILES[@]}" -gt 0 ] || die "no config $DS/$GROUP in configs/stress"
 
 # one launch at a time
 if command -v flock >/dev/null; then
     exec 9> "$RES/.stress_${DS}.lock"
-    flock -n 9 || die "un lancio di stress_ltn.sh su $DS e' gia' in esecuzione"
+    flock -n 9 || die "stress_ltn.sh is already running on $DS"
 fi
 
-echo "== controllo rapido ($DS $GROUP, ${#FILES[@]} config)"
+echo "== quick check ($DS $GROUP, ${#FILES[@]} configs)"
 if ! "$PY" - "$DS" "${FILES[@]}" <<'PY' 2>&1 | tee "$LOGS/stress_${DS}_${GROUP}_check.log"
 import os
 import sys
@@ -83,15 +83,15 @@ for path in sys.argv[2:]:
     if cfg.get("dataset") != dataset:
         fail(f"{path}: dataset {cfg.get('dataset')!r}")
     if cfg.get("evaluate_test"):
-        print(f"!!  {path}: evaluate_test gia' true")
+        print(f"!!  {path}: evaluate_test already true")
     for key in ("kb", "c5_kb"):
         if cfg.get(key) and not os.path.exists(cfg[key]):
-            fail(f"{path}: manca {cfg[key]}")
+            fail(f"{path}: missing {cfg[key]}")
     if cfg.get("kb"):
         try:
             load_run_kb(cfg, train)
         except Exception as exc:
-            fail(f"{path}: KB non applicabile: {type(exc).__name__}: {exc}")
+            fail(f"{path}: KB cannot be applied: {type(exc).__name__}: {exc}")
     neural = neural or cfg.get("model") in ("mlp_ce", "ltn_sup", "ltn_full")
 print(f"ok  config      {len(sys.argv) - 2} file letti")
 
@@ -102,9 +102,9 @@ if neural:
     if gpus:
         print("ok  GPU         " + ", ".join(g.name for g in gpus))
     elif os.environ.get("NESY_ALLOW_CPU") == "1":
-        print("!!  nessuna GPU, NESY_ALLOW_CPU=1: si prosegue su CPU")
+        print("!!  no GPU, NESY_ALLOW_CPU=1: running on CPU")
     else:
-        fail("nessuna GPU NVIDIA visibile a TensorFlow")
+        fail("no NVIDIA GPU visible to TensorFlow")
 
 ROWS = {
     "nslkdd": {"train": 125973, "test": 22544},
@@ -113,15 +113,15 @@ ROWS = {
 }
 for part, rows in ROWS[dataset].items():
     n = len(train if part == "train" else load_dataset(dataset, part))
-    print(f"{'ok ' if n == rows else 'KO '} dati {dataset} {part}: {n} righe")
+    print(f"{'ok ' if n == rows else 'KO '} data {dataset} {part}: {n} rows")
     if n != rows:
-        errors.append(f"{dataset} {part}: {n} righe, attese {rows}")
+        errors.append(f"{dataset} {part}: {n} rows, expected {rows}")
 
-print("controllo KO" if errors else "controllo OK")
+print("check KO" if errors else "check OK")
 sys.exit(1 if errors else 0)
 PY
 then
-    die "controllo fallito, le run non partono (log: $LOGS/stress_${DS}_${GROUP}_check.log)"
+    die "check failed, no run started (log: $LOGS/stress_${DS}_${GROUP}_check.log)"
 fi
 
 FAILED=0
@@ -131,7 +131,7 @@ for CFG in "${FILES[@]}"; do
     SEEDS="$("$PY" -c "import sys,yaml;print(*yaml.safe_load(open(sys.argv[1]))['seeds'])" "$CFG")"
     IDS+=("$RUN_ID")
     done_n="$(find "$RES" -maxdepth 1 -name "${RUN_ID}_seed*.json" | wc -l)"
-    echo "== $RUN_ID (seed gia' fatti $done_n)"
+    echo "== $RUN_ID (seeds already done $done_n)"
     PIDS=(); PSEED=()
     for seed in $SEEDS; do
         while [ "$(jobs -rp | wc -l)" -ge "$WORKERS" ]; do sleep 5; done
@@ -141,15 +141,15 @@ for CFG in "${FILES[@]}"; do
     done
     for k in "${!PIDS[@]}"; do
         if ! wait "${PIDS[$k]}"; then
-            echo "ERRORE: $RUN_ID seed ${PSEED[$k]} fallito, ultime righe:" >&2
+            echo "ERROR: $RUN_ID seed ${PSEED[$k]} failed, last lines:" >&2
             tail -n 10 "$LOGS/stress_${RUN_ID}_s${PSEED[$k]}.err" >&2
             FAILED=1
         fi
     done
 done
-trap 'echo; echo "Interrotto: rilanciare lo stesso comando per riprendere."; exit 130' INT TERM
+trap 'echo; echo "Interrupted: run the same command again to resume."; exit 130' INT TERM
 
-echo "== verifica dei risultati"
+echo "== checking the results"
 if ! "$PY" - "$RES" "${FILES[@]}" <<'PY'
 import json
 import sys
@@ -164,14 +164,14 @@ for path in configs:
     for seed in cfg["seeds"]:
         f = Path(res) / f"{cfg['run_id']}_seed{seed}.json"
         if not f.exists():
-            bad.append(f"{cfg['run_id']} seed {seed}: manca {f.name}")
+            bad.append(f"{cfg['run_id']} seed {seed}: missing {f.name}")
             continue
         rec = json.loads(f.read_text())
         if "test" not in rec["metrics"]:
-            bad.append(f"{cfg['run_id']} seed {seed}: parte test non valutata")
+            bad.append(f"{cfg['run_id']} seed {seed}: test part not scored")
         elif rec.get("git_dirty"):
             print(f"!!  {cfg['run_id']} seed {seed}: git_dirty")
-print("\n".join("KO  " + b for b in bad) if bad else "verifica OK")
+print("\n".join("KO  " + b for b in bad) if bad else "check OK")
 sys.exit(1 if bad else 0)
 PY
 then
@@ -191,8 +191,8 @@ tar -czf "$OUT" -T "$LIST" && rm -f "$LIST"
 sha256sum "$OUT"
 
 if [ "$FAILED" -ne 0 ]; then
-    echo "Stress NON completo. Rilanciare lo stesso comando per riprendere; in ogni caso rimandare $OUT."
+    echo "Stress runs NOT complete. Run the same command again to resume; $OUT holds what is done."
     exit 1
 fi
 rm -f "risultati_stress_${DS}_${GROUP}_incompleto.tar.gz"
-echo "Stress $GROUP completato. Da rimandare: $OUT"
+echo "Stress $GROUP complete: $OUT"

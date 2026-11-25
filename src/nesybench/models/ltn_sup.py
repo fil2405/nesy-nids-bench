@@ -1,3 +1,5 @@
+"""LTN-sup: the common network trained on one supervised axiom per class."""
+
 import numpy as np
 import tensorflow as tf
 import tf_keras

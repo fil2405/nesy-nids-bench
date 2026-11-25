@@ -1,3 +1,5 @@
+"""Epoch selection on the moving mean of the validation macro-F1."""
+
 import numpy as np
 
 from nesybench.metrics import compute_metrics

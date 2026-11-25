@@ -14,9 +14,9 @@ ROOT="$PWD"
 
 DS="${1:-}"
 MODELS="${2:-results/models}"
-case " nslkdd cicids2017 cicddos2019 " in *" $DS "*) ;; *) echo "Uso: bash saved_runs.sh <nslkdd|cicids2017|cicddos2019> [cartella modelli]"; exit 2 ;; esac
-[ -d "$MODELS" ] || { echo "manca la cartella dei modelli $MODELS"; exit 1; }
-PY="$(command -v python || command -v python3)" || { echo "python non trovato"; exit 1; }
+case " nslkdd cicids2017 cicddos2019 " in *" $DS "*) ;; *) echo "Usage: bash saved_runs.sh <nslkdd|cicids2017|cicddos2019> [models folder]"; exit 2 ;; esac
+[ -d "$MODELS" ] || { echo "missing models folder $MODELS"; exit 1; }
+PY="$(command -v python || command -v python3)" || { echo "python not found"; exit 1; }
 PERTURB="${PERTURB:-noise:0.1 noise:0.25 noise:0.5 evade:0.1}"
 
 export PYTHONPATH="$ROOT/src${PYTHONPATH:+:$PYTHONPATH}"
@@ -28,30 +28,30 @@ for ARM in mlp_noweights mlp_weights cnn ltn_sup ltn_full rf xgb rules; do
     RUN_ID="${DS}_${ARM}_tuned"; [ "$ARM" = rules ] && RUN_ID="${DS}_rules"
     SRC="results/${RUN_ID}_seed0.json"
     CFG="results/configs_finals/${RUN_ID}.yaml"
-    if [ ! -f "$SRC" ]; then echo "SALTATO $RUN_ID: manca $SRC"; FAILED=1; continue; fi
-    if [ ! -f "$MODELS/${RUN_ID}_seed0/meta.json" ]; then echo "SALTATO $RUN_ID: mancano i modelli in $MODELS"; FAILED=1; continue; fi
+    if [ ! -f "$SRC" ]; then echo "SKIPPED $RUN_ID: missing $SRC"; FAILED=1; continue; fi
+    if [ ! -f "$MODELS/${RUN_ID}_seed0/meta.json" ]; then echo "SKIPPED $RUN_ID: no models in $MODELS"; FAILED=1; continue; fi
     "$PY" -c "import json,sys,yaml; yaml.safe_dump(json.load(open(sys.argv[1]))['config'], open(sys.argv[2], 'w'), sort_keys=False)" "$SRC" "$CFG"
 
     OUT="results/saved_eval/${RUN_ID}_test_e10.json"
     if [ -f "$OUT" ]; then
-        echo "== $RUN_ID: post-check e perturbazioni gia' fatti"
+        echo "== $RUN_ID: post-check and perturbations already done"
     else
         echo "== $RUN_ID: post-check e perturbazioni ($(date +%T))"
         # shellcheck disable=SC2086
         if ! "$PY" -m nesybench.saved_eval --config "$CFG" --models "$MODELS" --perturb $PERTURB \
                 --out "$OUT" > "logs/saved_${RUN_ID}.log" 2> "logs/saved_${RUN_ID}.err"; then
-            echo "ERRORE $RUN_ID"; tail -n 5 "logs/saved_${RUN_ID}.err"; FAILED=1; rm -f "$OUT"
+            echo "ERROR $RUN_ID"; tail -n 5 "logs/saved_${RUN_ID}.err"; FAILED=1; rm -f "$OUT"
         else
-            grep -E "^seed|mancanti" "logs/saved_${RUN_ID}.log" | head -n 3
+            grep -E "^seed|missing" "logs/saved_${RUN_ID}.log" | head -n 3
         fi
     fi
 
     OP="results/operating/${RUN_ID}.json"
     if [ ! -f "$OP" ]; then
-        echo "== $RUN_ID: soglia sul validation e curve di costo ($(date +%T))"
+        echo "== $RUN_ID: validation threshold and cost curves ($(date +%T))"
         if ! "$PY" -m nesybench.operating --config "$CFG" --models "$MODELS" --out "$OP" \
                 > "logs/operating_${RUN_ID}.log" 2> "logs/operating_${RUN_ID}.err"; then
-            echo "ERRORE soglia $RUN_ID"; tail -n 5 "logs/operating_${RUN_ID}.err"; FAILED=1; rm -f "$OP"
+            echo "ERROR threshold $RUN_ID"; tail -n 5 "logs/operating_${RUN_ID}.err"; FAILED=1; rm -f "$OP"
         fi
     fi
 
@@ -61,9 +61,9 @@ for ARM in mlp_noweights mlp_weights cnn ltn_sup ltn_full rf xgb rules; do
         echo "== $RUN_ID: latenza seed 0 ($(date +%T))"
         if ! "$PY" -m nesybench.latency --model-dir "$MODELS/${RUN_ID}_seed0" --config "$CFG" --seed 0 \
                 --postcheck --device cpu --out "$LAT" > "logs/latency_${RUN_ID}.log" 2> "logs/latency_${RUN_ID}.err"; then
-            echo "ERRORE latenza $RUN_ID"; tail -n 5 "logs/latency_${RUN_ID}.err"; FAILED=1; rm -f "$LAT"
+            echo "ERROR latency $RUN_ID"; tail -n 5 "logs/latency_${RUN_ID}.err"; FAILED=1; rm -f "$LAT"
         fi
     fi
 done
 
-[ "$FAILED" -eq 0 ] && echo "Completato $DS." || { echo "Con errori o salti: rilanciare dopo aver sistemato."; exit 1; }
+[ "$FAILED" -eq 0 ] && echo "Done $DS." || { echo "Errors or skips: fix them and run again."; exit 1; }

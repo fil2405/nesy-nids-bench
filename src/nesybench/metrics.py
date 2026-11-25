@@ -1,3 +1,5 @@
+"""Detection metrics: macro-F1, MCC, per-class scores, PR-AUC, operator view and recall per fine label."""
+
 from sklearn.metrics import (
     accuracy_score,
     confusion_matrix,

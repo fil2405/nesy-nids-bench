@@ -1,3 +1,5 @@
+"""Class weights proportional to count**(-power), mean 1 over the train rows."""
+
 import numpy as np
 
 

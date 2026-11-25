@@ -1,3 +1,5 @@
+"""Scaler and one-hot coding fitted on the train part, raw rows kept beside the transformed ones."""
+
 from typing import NamedTuple
 
 import numpy as np
