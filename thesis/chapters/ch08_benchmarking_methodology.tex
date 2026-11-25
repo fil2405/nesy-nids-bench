@@ -450,7 +450,8 @@ scored on the arm with its post-check.
 \label{sec:protocols}
 
 The same arms are evaluated in two regimes. This section gives the batch protocol, which
-every experiment with results follows, and the streaming protocol.
+every experiment with results follows, and the streaming protocol, which is specified for
+future runs.
 
 \subsection{Batch protocol}
 \label{sec:batch-protocol}
@@ -475,7 +476,7 @@ E7, E8 & N, I, D & Training fractions; rare classes thinned (on D only Normal) \
 E9 & I, D & Held-out labels; Portmap; transfer I to D \\
 E10, E12, E17 & N, I, D & Saved models of the final runs: noise and evasion; latency and post-check; explanations \\
 E13 & N, I, D & Copies of one axiom; macro-F1 and time per epoch in one process \\
-E14, E15 & I & Streaming, if available \\
+E14, E15 & I & Streaming; specified, not run \\
 E16 & N, I, D & Effort estimate per axiom and per knowledge base \\
 \bottomrule
 \end{tabular}
@@ -525,8 +526,8 @@ Every arm, the rule-only one included, is scored with and without the post-check
 \subsection{Streaming protocol}
 \label{sec:streaming-protocol}
 
-The streaming protocol belongs to the co-supervisor's pipeline (\cref{sec:streaming-pipeline});
-we state the mandatory part. A captured dataset is replayed at its recorded rate and at
+The streaming protocol applies to the pipeline of \cref{sec:streaming-pipeline}, which this
+thesis does not implement; it is stated so that future runs of E14 and E15 are comparable. A captured dataset is replayed at its recorded rate and at
 multiples of it. The broker queue is bounded. Under backpressure the producer is slowed in
 one condition and flows are dropped in another, and in both the share of dropped flows is
 reported with the throughput; a dropped flow is never counted as correct. FR9 is checked by
@@ -534,7 +535,6 @@ the share of identical decisions in batch and in streaming. The \emph{attack sta
 start time of the first flow labelled DDoS in the replay; the \emph{detection delay} of E15 is
 the time of the first alert on a DDoS flow minus that start, on the replay clock, split into
 the exporter timeout, transport, inference and check (\cref{sec:uc2-latency}).
-% FIXME(open): broker, replay speeds, drop policy, model and extractor of the pipeline, DDL (if used, amend Ch. 1, Sec. 1.6).
 
 % ================================================================
 \section{Statistical analysis plan}

@@ -4,7 +4,7 @@
 \Cref{ch:benchmarking-methodology} fixed how the arms are compared, and
 \cref{ch:implementation} describes the code that ran them. This chapter reports what the
 protocol measured and reads it against the five research questions and the nine hypotheses of
-\cref{tab:hypotheses}. Every experiment has results except the streaming runs of E14 and E15. The
+\cref{tab:hypotheses}. Every experiment has results except E14 and E15, which need the streaming pipeline and are left to future work. The
 chapter keeps the numbers that carry a conclusion; the complete tables, with every level, arm,
 deviation and interval, are in \cref{app:results}.
 
@@ -571,10 +571,9 @@ spread of the measurement, and annotate and enforce do not separate. These are t
 \section{Real-time behaviour}
 \label{sec:res-realtime}
 
-The streaming experiments run on CIC-IDS2017 with the pipeline of the co-supervisor (\cref{sec:streaming-pipeline})
-and the protocol of \cref{sec:streaming-protocol}. They give the real-time half of RQ3, and the pipeline is contribution
-C4. No result of E14 or E15 is reported here yet.
-% FIXME(open): E14 and E15 have no results yet; DDL, if used, amends Ch. 1, Sec. 1.6.
+The streaming experiments E14 and E15 need the pipeline of \cref{sec:streaming-pipeline}, which this thesis designs
+with its protocol (\cref{sec:streaming-protocol}) and does not implement (\cref{sec:realtime-pipeline}). They are left
+to future work (\cref{sec:fw-line-rate}), so the real-time half of RQ3 and the measurements of C4 stay open.
 
 % ================================================================
 % 10.7 Usability and explainability (E16, E17)
@@ -719,7 +718,7 @@ Partly open. Each axiom added to the base of LTN-full costs about 2 to 4\,\% of 
 growth close to linear, and at inference an LTN-trained network costs as an MLP, a median of 1.3 to 2.2\,ms per call with one row
 on the CPU of L1; the post-check adds up to 2.2\,ms. Both halves of H7 agree with these runs. The one neural arm
 that costs more at inference is the 1D-CNN, which is not neurosymbolic. The total training cost of the arms is not
-compared, since the final runs shared S1, and the real-time half of RQ3 is open.
+compared, since the final runs shared S1, and the real-time half of RQ3 is left to future work.
 
 \paragraph{RQ4, usability.}
 One axiom is estimated at hours of work, a knowledge base at one or two days and the change of a rule at an hour at most;
@@ -846,5 +845,5 @@ attacks the knowledge does not help. The one gain of the knowledge in training i
 lifts LTN-full to the level of MLP-CE with weights; read at inference, the same axiom does far more. Each added axiom costs 2
 to 4\,\% of a training epoch, and at inference an LTN-trained network costs as an MLP. The post-check covers a third of the
 alerts on NSL-KDD and most of them on the CIC datasets, and in enforce mode it lowers every learned arm. The data axioms are
-those that fail outside the training data. The streaming runs of E14 and E15 are still to come, and \cref{ch:conclusions}
+those that fail outside the training data. E14 and E15 are left to future work, and \cref{ch:conclusions}
 answers the research questions.

@@ -6,8 +6,8 @@ applies it, as the repository \texttt{fil2405/nesy-nids-bench} holds it. Every n
 from the data files, the configurations or the result files. The plan of the thesis lists
 components that the repository does not contain: an LSTM, a semantic-loss variant, window
 features and a temporal split beyond the two days of CIC-DDoS2019. They are not described as if
-they existed, and \cref{sec:impl-summary} lists them. The real-time pipeline belongs to the
-co-supervisor and appears only as far as it is fixed.
+they existed, and \cref{sec:impl-summary} lists them. The real-time pipeline is designed but not
+implemented, and appears as a design only.
 
 % ================================================================
 % 9.1 Hardware and software environment
@@ -60,9 +60,7 @@ The neural arms train on the GPU and Random Forest on all cores. On S1 the seeds
 run and the trials of a search are parallel processes sharing the GPU; no model is trained across
 processes or nodes. The deterministic operations of \cref{sec:reproducibility} were checked on
 the MLP, the two LTN arms and XGBoost, not on the Random Forest, and every training time was taken
-with them on. The environment of the real-time pipeline is the co-supervisor's
-(\cref{sec:realtime-pipeline}).
-% FIXME(open): hardware and software of the machine that runs the streaming pipeline.
+with them on.
 
 % ================================================================
 % 9.2 Data preparation
@@ -105,10 +103,9 @@ The original capture \citep{sharafaldin2018cicids2017} has known errors in flow 
 labelling \citep{engelen2021troubleshooting}. Liu et al. \citep{liu2022error} publish a fully
 recreated version with corrected labelling, and we use it. It ships five daily files
 with 2\,099\,976 flows: identifiers, addresses, ports, the protocol, a time stamp, the numeric
-flow features, a label and an Attempted category. An attack flow that carried no data forward is
-labelled ``Attempted''.
-% FIXME(open): check the definition of the Attempted label in Liu et al.
-We count these as benign, since no attack data reached the target, and
+flow features, a label and an Attempted category. Some attack flows carry the label
+``Attempted'', and in our reading they are attempts that did not take effect.
+We count these as benign, and
 after cleaning they are 9\,106 of the Normal flows.
 
 The cleaning is done once, before any split. Five flows with infinite rates go, all Normal. So
@@ -476,18 +473,18 @@ tables applies the Holm correction.
 \section{Real-time pipeline implementation}
 \label{sec:realtime-pipeline}
 
-The streaming pipeline is the work of the co-supervisor. The repository holds none of it: no
-replay tool, extractor, broker, service, timer or dashboard. Its design and its measures are
-those of \cref{sec:streaming-pipeline} and \cref{sec:streaming-protocol}. This section says what
-the batch side hands over and what is still open; no measurement of E14 or E15 exists.
-% FIXME(open): align this section, Ch. 7 and Ch. 8 with the streaming stack (Kafka, Spark Structured Streaming) once it is fixed.
+The streaming pipeline is designed in \cref{sec:streaming-pipeline} and its measures in
+\cref{sec:streaming-protocol}, and it is not implemented in this thesis. The repository holds no
+replay tool, extractor, broker, service, timer or dashboard, and no measurement of E14 or E15
+exists; both are left to future work (\cref{sec:fw-line-rate}). This section says what the batch
+side already provides and what an implementation needs.
 
 \subsection{Traffic source}
 \label{sec:impl-source}
 
 The source replays a captured dataset at its recorded rate and at multiples of it, and the
-attack start of E15 is read on the clock of the capture.
-% FIXME(open): replay tool, list of speeds, which captures (the pcap files of CIC-IDS2017 and of CIC-DDoS2019 are not in the data of this repository) and whether live capture is used.
+attack start of E15 is read on the clock of the capture. A replay needs the captures of the
+datasets as pcap files, which the data of this repository do not include.
 
 \subsection{Flow assembly and feature extraction}
 \label{sec:impl-flows}
@@ -495,16 +492,16 @@ attack start of E15 is read on the clock of the capture.
 The model of the pipeline is the one trained on the corrected CIC-IDS2017, with an alert on the
 DDoS class. Since the batch code computes no window feature, the vector is the per-flow columns
 and the protocol, scaled and coded by the saved transformer, and the message carries the raw
-record beside it for the symbolic check.
-% FIXME(open): confirm the extractor, the model and the class served (Ch. 7, Sec. 7.7.2). The corrected CICFlowMeter of Engelen et al. is not packaged here, and its exporter timeout is the first part of the detection delay.
+record beside it for the symbolic check. The extractor must be the one behind the training
+features, the corrected CICFlowMeter of \citet{engelen2021troubleshooting}, and its exporter
+timeout is the first part of the detection delay.
 
 \subsection{Message broker and consumer topology}
 \label{sec:impl-broker}
 
 The broker, its bounded queue and the two conditions under backpressure are those of
-the streaming protocol. The mandatory topology is one inference process, and a
-distributed engine is an extension.
-% FIXME(open): choice of the broker, size of the queue, the two backpressure conditions, number of consumers, and whether DDL is used (if so, amend the scope paragraph of Ch. 1, Sec. 1.6).
+the streaming protocol. The reference topology is one inference process; a distributed engine
+would change the scope of \cref{sec:scope-limitations}.
 
 \subsection{Inference service and post-check}
 \label{sec:impl-service}
@@ -514,15 +511,15 @@ forest as a \texttt{joblib} file or a booster as JSON with the rounds kept, and 
 transformer with the feature and class names. The latency tool already loads these three kinds,
 and the post-check is a function of the raw record and the scores that a service can call after
 the model; E12 measures its cost on batches of 1, 64 and 1024 rows. The rule-only arm needs the
-knowledge base file and no model. The service itself does not exist.
-% FIXME(open): the service, its input format, the micro-batch size and the check of FR9 are not written.
+knowledge base file and no model. The service itself, its input format and the size of its
+micro-batches are not written.
 
 \subsection{Instrumentation}
 \label{sec:impl-instrumentation}
 
-Four stamps per flow, when it is closed, reaches the broker, is decided and is alerted, give the
-parts of the detection delay.
-% FIXME(open): none of the stamps, the collection of metrics or the dashboard is implemented.
+Four stamps per flow, when it is closed, reaches the broker, is decided and is alerted, would
+give the parts of the detection delay. The stamps, the collection of metrics and the dashboard
+are not implemented.
 
 % ================================================================
 % 9.6 Hyperparameter search protocol
@@ -591,7 +588,6 @@ the runs reports the custom operations of oneDNN as switched on. The second limi
 environment: determinism holds within one, as \cref{sec:reproducibility} says. S1 has
 no lock file in the repository; its versions are those its result files record. The result files
 and the saved models are kept by the author and not published with the repository.
-% FIXME(open): add the directory and launch script of the streaming pipeline.
 
 % ================================================================
 % 9.8 Summary

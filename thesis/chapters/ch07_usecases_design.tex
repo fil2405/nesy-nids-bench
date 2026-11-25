@@ -66,7 +66,7 @@ the same families plus DDoS and Botnet, in E5.
 In UC2 an operator watches a link and wants to know, as flows complete, whether an
 attack is under way. Detection is the first step of a mitigation workflow
 \citep{dobbins2021rfc8903}. This is the use case for which the streaming pipeline
-of \cref{sec:streaming-pipeline} exists, and it supplies the real-time half of
+of \cref{sec:streaming-pipeline} is designed, to supply the real-time half of
 the answer to RQ3. The task is binary, Normal or DDoS. In batch it is the task of
 CIC-DDoS2019 (E6); in streaming the model of CIC-IDS2017 raises an alert on its DDoS
 class. The input is a stream of
@@ -91,7 +91,7 @@ cannot be verified on this dataset, which has no rare class and no attack class
 without an axiom. What it does
 offer is a test day with an attack type, Portmap, absent from the training day,
 the scenario of UC4. The experiments of UC2 are E6 in batch, and E14 and E15 in
-streaming.
+streaming, which are designed here and left to future work.
 
 \subsection{Latency, throughput and alert semantics}
 \label{sec:uc2-latency}
@@ -180,7 +180,6 @@ agrees with the prediction only by chance is worth little. An alert can be hande
 in a standard exchange format \citep{debar2007rfc4765}, in the event format of a SIEM
 vendor \citep{opentext2023cef}, or as threat intelligence \citep{jordan2021stix}; the
 thesis does not depend on one, and the alert sink takes a plain record.
-% FIXME(open): the serialisation of the alert record (IDMEF, CEF, STIX or plain JSON) is fixed in Ch. 9, \cref{ch:implementation}.
 
 % ================================================================
 % 7.6 Requirements
@@ -286,9 +285,9 @@ NFR13 & Summarise the usability of each arm on a scorecard whose anchors are wri
 FR9 and NFR12 are checks of ours rather than experiments of their own, and cost
 almost nothing: FR9 is a consistency check between the two pipelines, and NFR12 is
 the condition under which any other row can be trusted. NFR13 is the rubric of the
-usability axis announced in the introduction. E14 and E15 depend on the
-streaming infrastructure; if it is not available to us, FR9, NFR9 and NFR10 are
-specified and the measurements left open (\cref{sec:streaming-pipeline}). E1 and E2
+usability axis announced in the introduction. E14 and E15 need a
+streaming implementation that this thesis does not include, so FR9, NFR9 and NFR10 are
+specified and their measurements left to future work (\cref{sec:streaming-pipeline}). E1 and E2
 use NSL-KDD, E5 CIC-IDS2017 and E6 CIC-DDoS2019; the datasets of the other
 experiments are assigned in \cref{ch:benchmarking-methodology}. Rows on UC3 are run
 only where a rare class exists, which excludes CIC-DDoS2019 (\cref{sec:uc2}). Every
@@ -303,8 +302,8 @@ the final runs and the experiments on saved models.
 \label{sec:reference-architecture}
 
 The batch pipeline serves UC1, UC3 and UC4 and produces the results of the
-comparison. The streaming pipeline serves UC2 and UC5 and produces the real-time
-half of RQ3. They differ in where flows come from and when the model is called,
+comparison. The streaming pipeline serves UC2 and UC5 and is designed to produce the
+real-time half of RQ3. They differ in where flows come from and when the model is called,
 and share the model, the feature definitions and the knowledge base, so that a
 result in one is a statement about the other (\cref{fig:pipelines}).
 
@@ -358,7 +357,6 @@ decouples producer and consumer, absorbs bursts and lets the inference service r
 at its own rate. The service loads the exported model and calls it on micro-batches.
 An optional symbolic check follows; the alert sink collects the decisions that
 reach the operating point, and a dashboard shows them.
-% FIXME(open): broker and implementation of each stage, Ch. 9, Sec. 9.5.
 
 Three points need a decision or a caution. The first is the extractor.
 \Citet{engelen2021troubleshooting} regenerate CIC-IDS2017 with a corrected CICFlowMeter,
@@ -366,7 +364,6 @@ while CIC-DDoS2019 comes from the original tool, and a model must be served with
 from the extractor that produced its training features. For streaming the model should
 be the one trained on the corrected CIC-IDS2017, with the corrected extractor live. Its
 classes are those of CIC-IDS2017, and for UC2 an alert is raised on the DDoS class.
-% FIXME(open): confirm which model and which extractor the streaming pipeline uses, and whether the version of Liu et al. was regenerated with the extractor of Engelen et al.
 The second is that a symbolic check needs the raw flow record beside the feature
 vector, so the message on the broker carries both. The third is time: the pipeline
 stamps each flow when it is closed, reaches the broker, is decided and is alerted.
@@ -377,8 +374,6 @@ The inference service can run in one process or on a distributed engine through 
 distributed deep learning (DDL) framework, which needs a cluster and a framework that
 runs the exported model. The reference pipeline is the single-process one, the setting
 of the scope in \cref{ch:introduction}; distributed inference would change that scope.
-% FIXME(open): align with the streaming stack (Kafka, Spark Structured Streaming) once it is fixed, Ch. 9, Sec. 9.5.
-% FIXME(open): DDL is undecided (cluster access and a framework that runs the exported model); if used, amend the scope paragraph of Ch. 1, Sec. 1.6.
 The mandatory part is the single-process pipeline: design, assumptions and method
 of measurement. Measurements on a cluster are an extension.
 
@@ -621,8 +616,8 @@ one of the three axes.
 Two pipelines share a model, a feature definition and a knowledge base. In batch
 the symbolic component acts at training only, and at inference an LTN-trained
 network is a plain network; an optional post-check evaluates the axioms on the raw
-flow, to annotate or to enforce. The streaming pipeline is specified, and E14 and E15
-depend on its infrastructure. The knowledge base is a
+flow, to annotate or to enforce. The streaming pipeline is specified, and its
+implementation, with E14 and E15, is left to future work. The knowledge base is a
 versioned file, and its versions and recorded edits are the levels of an
 experimental factor.
 

@@ -324,12 +324,14 @@ literature is missing.
     whether the outcome favors the neurosymbolic approach or not, since a
     negative result is as useful to a practitioner as a positive one.
 
-  \item[C4 -- A streaming reference pipeline.] A reference implementation
-    that runs an \gls{ltn}-trained detector on live, replayed traffic and
-    reports end-to-end detection latency and throughput, not only offline
-    batch accuracy. It supplies the real-time half of the answer to RQ3.
-    The batch half comes from the cost measurements of C1 on the models
-    trained for C2. The pipeline is described in \cref{sec:realtime-pipeline}.
+  \item[C4 -- A streaming reference pipeline.] The design of a pipeline
+    that runs an \gls{ltn}-trained detector on replayed traffic, with the
+    protocol that measures its end-to-end detection latency and throughput,
+    not only offline batch accuracy. It is meant to supply the real-time
+    half of the answer to RQ3; the batch half comes from the cost
+    measurements of C1 on the models trained for C2. The design is given in
+    \cref{sec:streaming-pipeline,sec:streaming-protocol}, and its
+    implementation is left to future work (\cref{sec:realtime-pipeline}).
 
   \item[C5 -- Two NeSy-specific evaluation metrics.] Two metrics that the
     mainstream \gls{nids} literature does not report but that follow
@@ -374,9 +376,9 @@ Three evaluation dimensions are measured for every model in every scenario,
 not accuracy alone. \emph{Detection quality} uses a metric set that stays
 informative under severe class imbalance and is reported together with the
 two neurosymbolic signals of C5. \emph{Computational cost} covers training
-time and inference latency and throughput, in a batch setting and in a
-streaming pipeline that replays traffic and measures end-to-end detection
-delay. \emph{Usability} is a rubric-based account of the engineering effort
+time and inference latency and throughput in a batch setting; a streaming
+pipeline that replays traffic and measures end-to-end detection delay is
+designed, and its runs are left to future work. \emph{Usability} is a rubric-based account of the engineering effort
 needed to build and maintain the knowledge base, set against the
 interpretability the resulting alerts provide. Differences between models
 are assessed with paired statistical tests on shared data splits. Every
@@ -461,7 +463,7 @@ architecture, batch and streaming, used in the rest of the thesis.
 RQ5 and delivering C1, including the three evaluation dimensions, the
 statistical analysis plan and the threats to validity.
 \Cref{ch:implementation} describes how the methodology is implemented: data
-pipelines, models under test, the real-time pipeline delivering C4, and the
+pipelines, models under test, the design of the real-time pipeline of C4, and the
 experimental setup.
 \Cref{ch:results} reports and discusses the results against RQ1 to RQ4,
 including the stress-scenario findings behind C2 and C3 and the usability
